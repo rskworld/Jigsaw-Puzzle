@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ad Slot</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: transparent; }
+      .frame-ad { min-height: 60px; display: grid; place-items: center; }
+      .shimmer { width: 80%; height: 18px; border-radius: 8px; background: linear-gradient(90deg, rgba(0,0,0,0.06), rgba(0,0,0,0.15), rgba(0,0,0,0.06)); background-size: 200% 100%; animation: s 1.4s infinite; }
+      @keyframes s { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    </style>
+  </head>
+  <body>
+    <div class="frame-ad">
+      <div class="shimmer" id="shim"></div>
+    </div>
+    <script>
+      (function(){
+        const params = new URLSearchParams(location.search);
+        const slot = params.get('slot') || 'unknown';
+        const adUrls = [
+          'https://www.profitableratecpm.com/mvyig4fw2?key=9d082a398f2b1455f5965c0aec8b6a0c',
+          'https://www.profitableratecpm.com/i1m19wngfn?key=34eaaa4cfabf2f61d18593b4c8c8b35a',
+          'https://www.profitableratecpm.com/ywsjhr2t9?key=3b24f96f1ee79daa7b229b5affab7006',
+          'https://www.profitableratecpm.com/eia1pa1dty?key=160ee4de7d9f92aba968ecb88b3c1435',
+          'https://www.profitableratecpm.com/z6mt31ac?key=b297a74bf4bf65b55c376be88f112f9c',
+          'https://www.profitableratecpm.com/e54dji0b9g?key=d3fb0b347ba82804df12b3ec7fa01041',
+          'https://www.profitableratecpm.com/imm1a4ayyq?key=bdb4e643ceacc9b3a1dc3fbf9c9f0b79'
+        ];
+        function post(msg) { try { parent.postMessage({ slot, ...msg }, '*'); } catch (e) {}
+        }
+        post({ type: 'ad-iframe-ready' });
+        let loadedAny = false;
+        adUrls.forEach((url) => {
+          const s = document.createElement('script');
+          s.src = url;
+          s.async = true;
+          s.onload = () => { loadedAny = true; post({ type: 'ad-script-loaded', url }); };
+          s.onerror = () => { post({ type: 'ad-script-failed', url }); };
+          document.body.appendChild(s);
+        });
+        window.addEventListener('load', () => {
+          const shim = document.getElementById('shim');
+          if (shim) shim.style.display = 'none';
+          post({ type: 'ad-iframe-loaded', loadedAny });
+        });
+      })();
+    </script>
+  </body>
+  </html>
+
+
